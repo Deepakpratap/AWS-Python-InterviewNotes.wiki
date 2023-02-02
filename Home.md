@@ -100,10 +100,49 @@ if __name__ == "__main__":
 This script creates an s3 client using boto3, then defines a function copy_files that takes a src_bucket, src_keys, and dst_bucket as arguments, and copies the files specified by src_keys from the src_bucket to the dst_bucket. The script also includes a test function test_copy_files that tests the copy_files function. The test function creates two buckets, puts some files in the source bucket, copies the files from the source bucket to the destination bucket, and checks that the copied files are present in the destination bucket. Finally, the script uses pytest.main to run the test.
 
 You can run the test using the following command:
+
 `python script.py`
 
+**Q. write a script to delete all files from s3 prefix using boto3 and test cases using pytest.**
 
+**Response**: Here's a script that uses the boto3 library in Python to delete all files from a specified prefix in an Amazon Web Services (AWS) S3 bucket, and includes unit tests using the pytest library:
 
+```
+import boto3
+import pytest
 
+s3 = boto3.client("s3")
 
+def delete_files_from_prefix(bucket, prefix):
+    paginator = s3.get_paginator("list_objects_v2")
+    for page in paginator.paginate(Bucket=bucket, Prefix=prefix):
+        keys = [content["Key"] for content in page.get("Contents", [])]
+        if keys:
+            s3.delete_objects(Bucket=bucket, Delete={"Objects": [{"Key": key} for key in keys]})
+
+def test_delete_files_from_prefix():
+    # Test deleting files from a prefix in a bucket
+    bucket = "my-bucket"
+    prefix = "files/"
+    s3.create_bucket(Bucket=bucket)
+    keys = [prefix + str(i) + ".txt" for i in range(3)]
+    for key in keys:
+        s3.put_object(Bucket=bucket, Key=key, Body=b"")
+    delete_files_from_prefix(bucket, prefix)
+    result = s3.list_objects_v2(Bucket=bucket)
+    assert "Contents" not in result
+    s3.delete_bucket(Bucket=bucket)
+
+if __name__ == "__main__":
+    pytest.main()
+
+```
+This script creates an s3 client using boto3, then defines a function delete_files_from_prefix that takes a bucket and prefix as arguments, and deletes all the files in the bucket that have the specified prefix. The script also includes a test function test_delete_files_from_prefix that tests the delete_files_from_prefix function. The test function creates a bucket, puts some files with a specified prefix in the bucket, deletes the files from the prefix, and checks that the files are no longer present in the bucket. Finally, the script uses pytest.main to run the test.
+
+You can run the test using the following command:
+`This script creates an s3 client using boto3, then defines a function delete_files_from_prefix that takes a bucket and prefix as arguments, and deletes all the files in the bucket that have the specified prefix. The script also includes a test function test_delete_files_from_prefix that tests the delete_files_from_prefix function. The test function creates a bucket, puts some files with a specified prefix in the bucket, deletes the files from the prefix, and checks that the files are no longer present in the bucket. Finally, the script uses pytest.main to run the test.
+
+You can run the test using the following command:
+
+`python script.py`
 
