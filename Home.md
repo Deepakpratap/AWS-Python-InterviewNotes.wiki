@@ -1,5 +1,5 @@
 # Welcome to the AWS-Python-InterviewNotes wiki!
-Q. Create a prefix using boto3 and unittest case using pytest
+**Q. Create a prefix using boto3 and unittest case using pytest**
 
 Response 👍 Here is an example of how to create a prefix (i.e., a folder) in Amazon S3 using the boto3 library in Python and unit test it using the pytest library:
 
@@ -25,7 +25,82 @@ You can run the test using the following command:
 
 `pytest test_create_prefix.py`
 
+**Q.write a script using python boto3 to check if bucket exists in AWS and test case using pytest**
 
+Ans: Here's a script that uses boto3 in Python to check if a bucket exists in Amazon Web Services (AWS) S3, and includes a unit test using the pytest library:
+
+```
+import boto3
+import pytest
+
+s3 = boto3.client("s3")
+
+def check_bucket_exists(bucket_name):
+    try:
+        s3.head_bucket(Bucket=bucket_name)
+        return True
+    except:
+        return False
+
+def test_check_bucket_exists():
+    # Test if a nonexistent bucket returns False
+    nonexistent_bucket = "this-bucket-does-not-exist"
+    assert check_bucket_exists(nonexistent_bucket) == False
+
+    # Test if an existing bucket returns True
+    existing_bucket = "my-existing-bucket"
+    s3.create_bucket(Bucket=existing_bucket)
+    assert check_bucket_exists(existing_bucket) == True
+    s3.delete_bucket(Bucket=existing_bucket)
+
+if __name__ == "__main__":
+    pytest.main()
+
+```
+
+This script creates an s3 client using boto3, then defines a function check_bucket_exists that takes a bucket_name as an argument and returns True if the bucket exists and False otherwise. It does this by sending a HEAD request to the bucket using s3.head_bucket, and catching the exception that's raised if the bucket doesn't exist. The script also includes a test function test_check_bucket_exists that tests the check_bucket_exists function. The test function creates a nonexistent bucket and an existing bucket, then checks that check_bucket_exists returns the expected values for each bucket. Finally, the script uses pytest.main to run the test.
+
+You can run the test using the following command:
+`python script.py`
+
+**Q. How to copy files from AWS s3 one bucket to another using boto3 library and write test cases using pytest ?**
+Ans: Here's a script that uses the boto3 library in Python to copy files from one bucket to another in Amazon Web Services (AWS) S3, and includes unit tests using the pytest library:
+
+```
+import boto3
+import pytest
+
+s3 = boto3.client("s3")
+
+def copy_files(src_bucket, src_keys, dst_bucket):
+    for key in src_keys:
+        copy_source = {"Bucket": src_bucket, "Key": key}
+        s3.copy_object(Bucket=dst_bucket, CopySource=copy_source, Key=key)
+
+def test_copy_files():
+    # Test copying files from one bucket to another
+    src_bucket = "my-src-bucket"
+    dst_bucket = "my-dst-bucket"
+    s3.create_bucket(Bucket=src_bucket)
+    s3.create_bucket(Bucket=dst_bucket)
+    src_keys = ["file1.txt", "file2.txt"]
+    for key in src_keys:
+        s3.put_object(Bucket=src_bucket, Key=key, Body=b"")
+    copy_files(src_bucket, src_keys, dst_bucket)
+    for key in src_keys:
+        obj = s3.get_object(Bucket=dst_bucket, Key=key)
+        assert obj["ContentLength"] == 0
+    s3.delete_bucket(Bucket=src_bucket)
+    s3.delete_bucket(Bucket=dst_bucket)
+
+if __name__ == "__main__":
+    pytest.main()
+
+```
+This script creates an s3 client using boto3, then defines a function copy_files that takes a src_bucket, src_keys, and dst_bucket as arguments, and copies the files specified by src_keys from the src_bucket to the dst_bucket. The script also includes a test function test_copy_files that tests the copy_files function. The test function creates two buckets, puts some files in the source bucket, copies the files from the source bucket to the destination bucket, and checks that the copied files are present in the destination bucket. Finally, the script uses pytest.main to run the test.
+
+You can run the test using the following command:
+`python script.py`
 
 
 
